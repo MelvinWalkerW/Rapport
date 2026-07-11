@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rapport de signalement</title>
+<style>
+  :root{
+    --bleu-marine:#0b1f3a;
+    --bleu-fonce:#132a4d;
+    --or:#c9a24b;
+    --or-clair:#e6cd8b;
+    --gris:#4a4f57;
+    --gris-clair:#f4f5f7;
+    --rouge:#8c1c1c;
+    --blanc:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family: 'Georgia','Times New Roman', serif;
+    background:var(--gris-clair);
+    margin:0;
+    padding:30px;
+    color:#222;
+  }
+  .feuille{
+    max-width:880px;
+    margin:0 auto;
+    background:var(--blanc);
+    box-shadow:0 0 25px rgba(0,0,0,0.15);
+    border:1px solid #ccc;
+  }
+  .entete{
+    background:linear-gradient(135deg,var(--bleu-marine),var(--bleu-fonce));
+    color:var(--blanc);
+    padding:28px 40px;
+    border-bottom:5px solid var(--or);
+    position:relative;
+  }
+  .entete .liseret{
+    position:absolute;
+    top:0;left:0;right:0;
+    height:4px;
+    background:repeating-linear-gradient(90deg,var(--or) 0 20px, transparent 20px 30px);
+  }
+  .entete h1{
+    margin:10px 0 4px 0;
+    font-size:24px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .entete .sous-titre{
+    font-size:13px;
+    color:var(--or-clair);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .entete .mention{
+    margin-top:14px;
+    font-size:11px;
+    color:#cfd6e4;
+    font-style:italic;
+  }
+  .meta-top{
+    display:flex;
+    justify-content:space-between;
+    padding:14px 40px;
+    background:var(--gris-clair);
+    border-bottom:2px solid var(--bleu-marine);
+    font-size:13px;
+    font-family:Arial, sans-serif;
+  }
+  .meta-top div{flex:1;}
+  .meta-top label{
+    display:block;
+    font-weight:bold;
+    color:var(--bleu-marine);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-bottom:3px;
+  }
+  .champ-vide{
+    border-bottom:1px solid #999;
+    min-height:18px;
+    padding:2px 4px;
+  }
+  [contenteditable="true"]{
+    outline:none;
+    cursor:text;
+  }
+  [contenteditable="true"]:hover{
+    background:#fbf6e9;
+  }
+  [contenteditable="true"]:focus{
+    background:#fff8e6;
+    box-shadow:inset 0 0 0 1px var(--or);
+  }
+  .corps{
+    padding:30px 40px 40px 40px;
+    font-family:Arial, sans-serif;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .section-titre{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:28px 0 14px 0;
+    color:var(--bleu-marine);
+    font-family:'Georgia',serif;
+    font-size:16px;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    border-bottom:2px solid var(--or);
+    padding-bottom:6px;
+  }
+  .section-titre .num{
+    background:var(--bleu-marine);
+    color:var(--or-clair);
+    width:26px;height:26px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;
+    flex-shrink:0;
+  }
+  .grille2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px 24px;
+  }
+  .grille3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:16px 24px;
+  }
+  .bloc-champ label{
+    display:block;
+    font-size:11px;
+    font-weight:bold;
+    color:var(--gris);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-bottom:4px;
+  }
+  .bloc-champ .valeur{
+    border-bottom:1px solid #999;
+    min-height:20px;
+    padding:3px 2px;
+  }
+  .zone-texte{
+    border:1px solid #ccc;
+    background:#fdfdfd;
+    min-height:140px;
+    padding:12px;
+    margin-top:6px;
+    line-height:1.7;
+  }
+  .zone-texte.petite{min-height:80px;}
+  .liste-cases{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:6px;
+  }
+  .case-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:10px 12px;
+    background:var(--gris-clair);
+    border-left:3px solid var(--or);
+    border-radius:2px;
+  }
+  .case-item input[type=checkbox]{
+    margin-top:3px;
+    width:16px;height:16px;
+    accent-color:var(--bleu-marine);
+    flex-shrink:0;
+  }
+  .case-item .libelle{
+    font-weight:bold;
+    color:var(--bleu-marine);
+  }
+  .case-item .detail{
+    display:block;
+    font-weight:normal;
+    color:#444;
+    font-size:12.5px;
+    margin-top:2px;
+  }
+  .case-item.autre input[type=text]{
+    border:none;
+    border-bottom:1px solid #999;
+    background:transparent;
+    font-family:Arial,sans-serif;
+    font-size:13px;
+    width:100%;
+    margin-top:4px;
+    padding:2px;
+  }
+  table.temoins{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+  }
+  table.temoins th{
+    background:var(--bleu-marine);
+    color:var(--blanc);
+    font-size:11px;
+    text-transform:uppercase;
+    padding:8px;
+    text-align:left;
+  }
+  table.temoins td{
+    border:1px solid #ddd;
+    padding:8px;
+    font-size:13px;
+    min-height:20px;
+  }
+  .pieces{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .piece-tag{
+    background:#eef1f6;
+    border:1px dashed #99a3b3;
+    border-radius:4px;
+    padding:8px 14px;
+    font-size:12.5px;
+    color:var(--gris);
+  }
+  .footer-signature{
+    display:flex;
+    justify-content:space-between;
+    margin-top:40px;
+    padding-top:24px;
+    border-top:2px solid var(--bleu-marine);
+    font-size:13px;
+  }
+  .footer-signature .bloc{width:45%;}
+  .footer-signature .ligne{
+    margin-top:50px;
+    border-top:1px solid #333;
+    padding-top:4px;
+    font-size:11px;
+    color:var(--gris);
+    text-transform:uppercase;
+  }
+  .avertissement{
+    margin-top:30px;
+    background:#fbf2e3;
+    border:1px solid var(--or);
+    border-left:4px solid var(--or);
+    padding:14px 18px;
+    font-size:12px;
+    color:#5a4a1f;
+    line-height:1.6;
+  }
+  .barre-bas{
+    height:10px;
+    background:repeating-linear-gradient(90deg,var(--bleu-marine) 0 20px, var(--or) 20px 40px);
+  }
+  @media print{
+    body{background:white;padding:0;}
+    .feuille{box-shadow:none;border:none;}
+    [contenteditable="true"]:hover{background:transparent;}
+  }
+</style>
+</head>
+<body>
+
+<div class="feuille">
+
+  <div class="entete">
+    <div class="liseret"></div>
+    <div class="sous-titre">Document personnel de signalement</div>
+    <h1>Rapport de signalement — Conduite professionnelle</h1>
+    <div class="mention">Document fictif rédigé dans le cadre d'un serveur de jeu de rôle (RP). Les faits, noms et
+      circonstances décrits ci-dessous sont fictifs et ne concernent aucune personne réelle. Ce document n'a aucune
+      valeur officielle ou juridique.</div>
+  </div>
+
+  <div class="meta-top">
+    <div>
+      <label>N° de dossier / référence</label>
+      <div class="champ-vide" contenteditable="true">RP-2026-MARS-001</div>
+    </div>
+    <div>
+      <label>Date de rédaction</label>
+      <div class="champ-vide" contenteditable="true">12 juillet 2026</div>
+    </div>
+    <div>
+      <label>Statut</label>
+      <div class="champ-vide" contenteditable="true">À transmettre au colonel</div>
+    </div>
+  </div>
+
+  <div class="corps">
+
+    <!-- 1. Déclarant -->
+    <div class="section-titre"><span class="num">1</span> Identité du déclarant</div>
+    <div class="grille3">
+      <div class="bloc-champ"><label>Nom, prénom</label><div class="valeur" contenteditable="true">[Votre nom RP]</div></div>
+      <div class="bloc-champ"><label>Grade / fonction</label><div class="valeur" contenteditable="true">[Votre grade RP]</div></div>
+      <div class="bloc-champ"><label>Unité</label><div class="valeur" contenteditable="true">Gendarmerie — Marseille</div></div>
+      <div class="bloc-champ"><label>Adresse</label><div class="valeur" contenteditable="true"></div></div>
+      <div class="bloc-champ"><label>Qualité</label><div class="valeur" contenteditable="true">Rédacteur du rapport / supérieur hiérarchique</div></div>
+      <div class="bloc-champ"><label>Pièce d'identité</label><div class="valeur" contenteditable="true"></div></div>
+    </div>
+
+    <!-- 2. Agent concerné -->
+    <div class="section-titre"><span class="num">2</span> Militaire / agent concerné</div>
+    <div class="grille3">
+      <div class="bloc-champ"><label>Nom, prénom</label><div class="valeur" contenteditable="true">Karim Benkhalfa</div></div>
+      <div class="bloc-champ"><label>Grade</label><div class="valeur" contenteditable="true">Gendarme (GND)</div></div>
+      <div class="bloc-champ"><label>Matricule / n° RIO</label><div class="valeur" contenteditable="true">[à compléter]</div></div>
+      <div class="bloc-champ"><label>Unité / brigade d'affectation</label><div class="valeur" contenteditable="true">Brigade de Marseille</div></div>
+      <div class="bloc-champ"><label>Ancienneté</label><div class="valeur" contenteditable="true">Gendarme de carrière</div></div>
+      <div class="bloc-champ"><label>Autres agents présents</label><div class="valeur" contenteditable="true">Brigadier Omar (témoin)</div></div>
+    </div>
+
+    <!-- 3. Circonstances -->
+    <div class="section-titre"><span class="num">3</span> Circonstances de l'incident</div>
+    <div class="grille3">
+      <div class="bloc-champ"><label>Date</label><div class="valeur" contenteditable="true">12 juillet 2026</div></div>
+      <div class="bloc-champ"><label>Période concernée</label><div class="valeur" contenteditable="true">Plusieurs opérations récentes</div></div>
+      <div class="bloc-champ"><label>Lieu</label><div class="valeur" contenteditable="true">Marseille</div></div>
+    </div>
+
+    <!-- 4. Nature des faits -->
+    <div class="section-titre"><span class="num">4</span> Nature des faits reprochés</div>
+    <div class="liste-cases">
+      <label class="case-item">
+        <input type="checkbox" checked>
+        <span>
+          <span class="libelle">Usage disproportionné ou injustifié d'un moyen de force intermédiaire (gaz lacrymogène, aérosol incapacitant...)</span>
+          <span class="detail">Constaté à plusieurs reprises lors de différentes opérations.</span>
+        </span>
+      </label>
+      <label class="case-item">
+        <input type="checkbox" checked>
+        <span>
+          <span class="libelle">Refus répété d'obéir aux ordres de sa hiérarchie</span>
+          <span class="detail">Comportement insubordonné constaté sur le terrain.</span>
+        </span>
+      </label>
+      <label class="case-item">
+        <input type="checkbox" checked>
+        <span>
+          <span class="libelle">Gestion inadaptée / hasardeuse des gardes à vue (GAV)</span>
+          <span class="detail">Manque de rigueur et de discernement dans la conduite des GAV.</span>
+        </span>
+      </label>
+      <label class="case-item">
+        <input type="checkbox">
+        <span>
+          <span class="libelle">Manquement au devoir de courtoisie / propos irrespectueux ou insultants</span>
+        </span>
+      </label>
+      <label class="case-item">
+        <input type="checkbox">
+        <span>
+          <span class="libelle">Interférence injustifiée dans une négociation ou une procédure en cours</span>
+        </span>
+      </label>
+      <label class="case-item autre">
+        <input type="checkbox" checked>
+        <span style="flex:1;">
+          <span class="libelle">Autre</span>
+          <input type="text" value="Comportement général jugé imprévisible et à risque en opération">
+        </span>
+      </label>
+    </div>
+
+    <!-- 5. Description détaillée -->
+    <div class="section-titre"><span class="num">5</span> Description détaillée et chronologique des faits</div>
+    <div class="zone-texte" contenteditable="true">
+      Le gendarme Karim Benkhalfa, affecté à la brigade de Marseille, a fait l'objet de plusieurs signalements
+      lors de différentes opérations récentes. À plusieurs reprises, il n'a pas respecté les consignes et ordres
+      donnés par sa hiérarchie sur le terrain, agissant de sa propre initiative sans en référer au responsable
+      de l'intervention. Un usage jugé disproportionné de moyens de force intermédiaire (gaz lacrymogène) a été
+      constaté lors de plusieurs opérations, sans que la situation ne le justifie clairement. Sa gestion des
+      gardes à vue a également été jugée hasardeuse et peu rigoureuse, laissant craindre des erreurs de procédure.
+      L'ensemble de ces éléments traduit un comportement répété et préoccupant, incompatible avec les exigences
+      de discipline attendues d'un gendarme de carrière.
+    </div>
+
+    <!-- 6. Conséquences -->
+    <div class="section-titre"><span class="num">6</span> Conséquences</div>
+    <div class="zone-texte petite" contenteditable="true">
+      Risque d'atteinte à l'image du service, perte de confiance des collègues, et risque juridique en cas
+      de procédure de garde à vue mal conduite.
+    </div>
+
+    <!-- 7. Témoins -->
+    <div class="section-titre"><span class="num">7</span> Témoins présents</div>
+    <table class="temoins">
+      <tr><th>Nom, prénom</th><th>Coordonnées</th><th>Position / ce qu'il a vu</th></tr>
+      <tr><td contenteditable="true">Brigadier Omar</td><td contenteditable="true">Brigade de Marseille</td><td contenteditable="true">Présent lors de plusieurs opérations concernées, confirme les faits</td></tr>
+      <tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+      <tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+    </table>
+
+    <!-- 8. Pièces -->
+    <div class="section-titre"><span class="num">8</span> Pièces jointes / éléments de preuve</div>
+    <div class="pieces">
+      <div class="piece-tag" contenteditable="true">☐ Photographies</div>
+      <div class="piece-tag" contenteditable="true">☐ Vidéos</div>
+      <div class="piece-tag" contenteditable="true">☐ Certificat médical</div>
+      <div class="piece-tag" contenteditable="true">☐ Main courante / dépôt de plainte associé</div>
+      <div class="piece-tag" contenteditable="true">☐ Autre : ___________</div>
+    </div>
+
+    <!-- 9. Démarches déjà entreprises -->
+    <div class="section-titre"><span class="num">9</span> Démarches déjà entreprises</div>
+    <div class="zone-texte petite" contenteditable="true">
+      Signalements informels adressés à la hiérarchie de proximité. Le présent rapport est transmis au colonel
+      pour décision.
+    </div>
+
+    <div class="footer-signature">
+      <div class="bloc">
+        <div>Fait à <span contenteditable="true">Marseille</span>, le <span contenteditable="true">12 juillet 2026</span></div>
+        <div class="ligne">Signature du déclarant</div>
+      </div>
+      <div class="bloc">
+        <div>Destinataire : <span contenteditable="true">Mon Colonel [nom]</span></div>
+        <div class="ligne">Cachet / référence du service destinataire</div>
+      </div>
+    </div>
+
+    <div class="avertissement">
+      <strong>⚠ Document fictif — Jeu de rôle (RP).</strong> Ce rapport a été rédigé dans le cadre d'un serveur de
+      roleplay (GTA5 RP). Les personnes, faits et circonstances mentionnés sont fictifs et n'ont aucune existence
+      ni valeur réelle. Ce document ne doit pas être utilisé hors du contexte du jeu.
+    </div>
+
+  </div>
+
+  <div class="barre-bas"></div>
+</div>
+
+</body>
+</html>
